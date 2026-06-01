@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Video Time Cleaner</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f8fa;
+        --panel: #ffffff;
+        --text: #1f2328;
+        --muted: #59636e;
+        --line: #d0d7de;
+        --accent: #0969da;
+        --accent-dark: #0757b8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(980px, calc(100% - 32px));
+        margin: 32px auto;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 32px;
+        letter-spacing: 0;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .tool {
+        display: grid;
+        gap: 18px;
+        margin-top: 24px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 650;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--text);
+        font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        padding: 12px;
+      }
+
+      textarea:focus {
+        border-color: var(--accent);
+        outline: 3px solid rgba(9, 105, 218, 0.16);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 14px;
+      }
+
+      button {
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: var(--accent);
+        color: #ffffff;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 650;
+        padding: 10px 14px;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      button.secondary {
+        border-color: var(--line);
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      button.secondary:hover {
+        background: #f3f4f6;
+      }
+
+      .option {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 34px;
+      }
+
+      .status {
+        min-height: 22px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .example {
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 14px;
+        line-height: 1.45;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          width: min(100% - 20px, 980px);
+          margin-top: 18px;
+        }
+
+        h1 {
+          font-size: 27px;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Video Time Cleaner</h1>
+      <p>Paste messy video notes. Copy clean time ranges into Excel, one row at a time.</p>
+
+      <section class="tool">
+        <div class="panel">
+          <label for="raw">Paste raw notes</label>
+          <textarea id="raw" spellcheck="false" placeholder="hospital, R 162-P24 9:39.5-9:45.0, L1, R2, L 202-95 3:02.7-3:05.7"></textarea>
+          <div class="controls">
+            <button id="clean">Clean</button>
+            <button id="copy" class="secondary">Copy output</button>
+            <label class="option">
+              <input id="fixDots" type="checkbox" checked>
+              Fix dot typos like 24.15.10
+            </label>
+            <label class="option">
+              <input id="dedupe" type="checkbox">
+              Remove duplicates
+            </label>
+          </div>
+          <div class="example">
+            Example: L 202-95 3:02.7-3:05.7, L 212-18 8:03.7-8:09.0, L 106-152 8:18.0-8:19.7
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="panel metric">
+            <span>Time ranges found</span>
+            <strong id="found">0</strong>
+          </div>
+          <div class="panel metric">
+            <span>Output rows</span>
+            <strong id="rows">0</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <label for="output">Cleaned output</label>
+          <textarea id="output" spellcheck="false" readonly placeholder="Cleaned time ranges will appear here, one per row."></textarea>
+          <div class="controls">
+            <button id="download" class="secondary">Download .txt</button>
+            <span id="status" class="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const timeRangePattern = /(?<![\w.-])(?<start>\d{1,3}[:.]\d{1,2}(?:\.\d*)?)\s*(?:-|–|—|to)\s*(?<end>\d{1,3}[:.]\d{1,2}(?:\.\d*)?)(?![\w.-])/gi;
+
+      const raw = document.getElementById("raw");
+      const output = document.getElementById("output");
+      const found = document.getElementById("found");
+      const rows = document.getElementById("rows");
+      const status = document.getElementById("status");
+      const fixDots = document.getElementById("fixDots");
+      const dedupe = document.getElementById("dedupe");
+
+      function cleanTime(value) {
+        let cleaned = value.trim().replace(/[,;]+$/g, "");
+        if (fixDots.checked && !cleaned.includes(":") && (cleaned.match(/\./g) || []).length >= 2) {
+          cleaned = cleaned.replace(".", ":");
+        }
+        if (cleaned.endsWith(".")) {
+          cleaned += "0";
+        }
+        return cleaned;
+      }
+
+      function extractTimeRanges(text) {
+        const ranges = [];
+        const seen = new Set();
+        for (const match of text.matchAll(timeRangePattern)) {
+          const cleaned = `${cleanTime(match.groups.start)}-${cleanTime(match.groups.end)}`;
+          if (dedupe.checked && seen.has(cleaned)) {
+            continue;
+          }
+          seen.add(cleaned);
+          ranges.push(cleaned);
+        }
+        return ranges;
+      }
+
+      function cleanInput() {
+        const ranges = extractTimeRanges(raw.value);
+        output.value = ranges.join("\n");
+        found.textContent = String(ranges.length);
+        rows.textContent = String(ranges.length);
+        status.textContent = ranges.length ? "Ready to paste into Excel." : "No time ranges found.";
+      }
+
+      async function copyOutput() {
+        if (!output.value) {
+          status.textContent = "Nothing to copy yet.";
+          return;
+        }
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = "Copied.";
+      }
+
+      function downloadOutput() {
+        const blob = new Blob([output.value], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "cleaned_video_times.txt";
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("clean").addEventListener("click", cleanInput);
+      document.getElementById("copy").addEventListener("click", copyOutput);
+      document.getElementById("download").addEventListener("click", downloadOutput);
+      raw.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          cleanInput();
+        }
+      });
+    </script>
+  </body>
+</html>
