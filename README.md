@@ -1,20 +1,16 @@
 # Video Time Cleaner
 
-A tiny Streamlit app for cleaning messy raw video notes into one time range per
-line, ready to paste into Excel.
+A static, browser-only app for cleaning messy raw video notes into one time
+range per line, ready to paste into Excel.
 
-## Run Locally
+## Privacy
 
-```bash
-python -m pip install -r requirements.txt
-streamlit run streamlit_app.py
-```
+This app runs entirely in the visitor's browser. The pasted notes are not
+uploaded, saved, logged, or sent to any server by the page.
 
-## Deploy On Streamlit Community Cloud
+## Live Link
 
-1. Upload this folder to a GitHub repository.
-2. In Streamlit Community Cloud, create a new app from that repo.
-3. Set the main file path to `streamlit_app.py`.
+https://emiliohurtado.github.io/video-time-cleaner/
 
 ## Example
 

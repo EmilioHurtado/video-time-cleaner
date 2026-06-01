@@ -151,6 +151,12 @@
         overflow-wrap: anywhere;
       }
 
+      .privacy {
+        border-left: 4px solid #1a7f37;
+        color: #1f2328;
+        line-height: 1.45;
+      }
+
       @media (max-width: 640px) {
         main {
           width: min(100% - 20px, 980px);
@@ -182,6 +188,10 @@
       <p>Paste messy video notes. Copy clean time ranges into Excel, one row at a time.</p>
 
       <section class="tool">
+        <div class="panel privacy">
+          Runs entirely in your browser. The pasted notes are not uploaded, saved, logged, or sent to any server by this page.
+        </div>
+
         <div class="panel">
           <label for="raw">Paste raw notes</label>
           <textarea id="raw" spellcheck="false" placeholder="hospital, R 162-P24 9:39.5-9:45.0, L1, R2, L 202-95 3:02.7-3:05.7"></textarea>
